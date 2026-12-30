@@ -4,7 +4,7 @@
 <label><input id=thai type=checkbox checked>วันสำคัญไทย</label> </aside>
 <div id=summary></div><nav><div id=bar></div><small id=hint></small></nav><main id=grid></main>
 <script>
-const $=x=>document.getElementById(x),dates=Array.from({length:365},(_,i)=>new Date(2027,0,i+1)),initial=dates.map(d=>d.getDay()?3:0),key='driverWeb27',names=['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน','ทำงาน','ย้ายวัน'],limits=[52,13,6],events={101:'ปีใหม่',109:'วันเด็ก',116:'วันครู',205:'วันไหว้',206:'ตรุษจีน',221:'มาฆบูชา',406:'จักรี',413:'สงกรานต์',414:'สงกรานต์',415:'สงกรานต์',501:'แรงงาน',504:'ฉัตรมงคล',520:'วิสาขบูชา',603:'เฉลิมฯ พระราชินี',718:'อาสาฬหบูชา',719:'เข้าพรรษา',728:'เฉลิมฯ ร.10',812:'วันแม่',1013:'นวมินทรมหาราช',1023:'ปิยมหาราช',1205:'วันพ่อ',1210:'รัฐธรรมนูญ',1231:'สิ้นปี'}
+const $=x=>document.getElementById(x),dates=Array.from({length:365},(_,i)=>new Date(2027,0,i+1)),initial=dates.map(d=>d.getDay()?3:0),key='driverWeb27',names=['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน','ทำงาน','ย้ายวัน'],limits=[52,13,0],events={101:'ปีใหม่',109:'วันเด็ก',116:'วันครู',205:'วันไหว้',206:'ตรุษจีน',221:'มาฆบูชา',406:'จักรี',413:'สงกรานต์',414:'สงกรานต์',415:'สงกรานต์',501:'แรงงาน',504:'ฉัตรมงคล',520:'วิสาขบูชา',603:'เฉลิมฯ พระราชินี',718:'อาสาฬหบูชา',719:'เข้าพรรษา',728:'เฉลิมฯ ร.10',812:'วันแม่',1013:'นวมินทรมหาราช',1023:'ปิยมหาราช',1205:'วันพ่อ',1210:'รัฐธรรมนูญ',1231:'สิ้นปี'}
 let data={a:initial,h:[{a:initial,n:'แผนตั้งต้น'}],moves:[]},v=-1,mode=1,start=-1,undo=[]
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
 let c=data.h.length-1
@@ -13,11 +13,11 @@ let c=data.h.length-1
 function persist(){try{localStorage.setItem(key,JSON.stringify(data))}catch{alert('พื้นที่จัดเก็บไม่พร้อม กรุณาพิมพ์สำเนา')}}
 const label=i=>dates[i].toLocaleDateString('th-TH',{day:'numeric',month:'short'}),rev=i=>'Rev.'+String(i).padStart(2,'0')
 function draw(){
-let row=v<0?data:data.h[v],a=row.a,b=data.h[c].a,opts=data.h.map((x,i)=>'<option value="'+i+'">'+rev(i)+'</option>').join('')
+let row=v<0?data:data.h[v],a=row.a,b=v===1||c===0?a:data.h[c].a,opts=data.h.map((x,i)=>'<option value="'+i+'">'+rev(i)+'</option>').join('')
 $('v').innerHTML='<option value="-1">ฉบับร่าง</option>'+opts;$('v').value=v;$('c').innerHTML=opts;$('c').value=c
 $('share').disabled=v<0;$('save').disabled=v>=0
-$('summary').textContent=(row.n||'ฉบับร่าง')+' · เทียบ '+rev(c)+' · '+a.reduce((s,k,i)=>s+(k!==b[i]?label(i)+' '+names[b[i]]+' → '+names[k]+' / ':''),'')+((row.moves||[]).length?' ย้ายในฉบับนี้ '+row.moves.join(', '):'')
-$('bar').innerHTML=v>=0?'':names.map((n,k)=>'<button class="a'+k+(mode===k?' on':'')+'" onclick="mode='+k+';start=-1;draw()">'+n+(k<3?' '+a.filter(x=>x===k).length+'/'+limits[k]:'')+'</button>').join('')+'<button onclick="back()">ย้อนกลับ</button><label><input type=checkbox id=range onchange="start=-1;rangeOn=this.checked;draw()">เป็นช่วง</label>'
+$('summary').innerHTML=v<0?'':['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน'].map((n,k)=>'<span style="display:inline-block;padding:8px;margin:3px;border-radius:8px" class="a'+k+'">'+n+' '+a.filter(x=>x===k).length+'/'+[52,13,0][k]+' วัน</span>').join('')
+$('bar').innerHTML=v>=0?'':names.map((n,k)=>'<button '+(k===2?'disabled ':'')+'class="a'+k+(mode===k?' on':'')+'" onclick="mode='+k+';start=-1;draw()">'+n+(k<3?' '+a.filter(x=>x===k).length+'/'+limits[k]:'')+'</button>').join('')+'<button onclick="back()">ย้อนกลับ</button><label><input type=checkbox id=range onchange="start=-1;rangeOn=this.checked;draw()">เป็นช่วง</label>'
 if($('range'))$('range').checked=rangeOn
 $('hint').textContent=v>=0?'เลือกฉบับร่างเพื่อแก้ไข':mode===4?(start<0?'แตะวันหยุดเดิม':'จาก '+label(start)+' แตะวันทำงานใหม่'):rangeOn?(start<0?'เลือกวันแรก':'เลือกวันสุดท้าย'):'แตะวันเพื่อจัดสรร แตะซ้ำเพื่อคืนวัน'
 

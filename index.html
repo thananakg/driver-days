@@ -3,7 +3,7 @@ function render(){
 let [r,a,b]=location.hash.slice(1).split('.')
 if(!/^[0-9]{1,6}$/.test(r)||![a,b].every(x=>/^[0-9a-f]{183}$/.test(x)))return
 let unpack=s=>[...s].flatMap(x=>[parseInt(x,16)>>2,parseInt(x,16)%4]).slice(0,365)
-let plan=unpack(a),prev=unpack(b),i=0,html='',changes=[]
+let plan=unpack(a),prev=+r<=1?plan:unpack(b),i=0,html='',changes=[]
 for(let m=0;m<12;m++){
 let date=new Date(2027,m,1),month=date.toLocaleString('th-TH',{month:'long'}),grid='<i></i>'.repeat((date.getDay()+6)%7),n=0
 for(let d=1;d<=new Date(2027,m+1,0).getDate();d++,i++){
@@ -12,5 +12,5 @@ if(c)changes.push(d+' '+month+' '+(k===3?'กลับมาทำงาน':pre
 grid+='<span class="d'+k+(c?k===3?' old':' new':'')+'">'+d+'</span>'}
 html+='<section><h3>'+month+' · หยุด '+n+' วัน</h3><article>'+['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>'<b>'+x+'</b>').join('')+grid+'</article></section>'}
 document.querySelector('main').innerHTML=html
-document.querySelector('#info').innerHTML='<strong>Rev.'+r.padStart(2,'0')+' · อ่านอย่างเดียว</strong><p><span class=d0>ประจำสัปดาห์</span> <span class=d1>นักขัตฤกษ์</span> <span class=d2>พักร้อน</span></p><p>'+(+r?'เทียบกับ Rev.'+String(r-1).padStart(2,'0')+' · '+(changes.join(' / ')||'ไม่มีวันที่เปลี่ยน'):'แผนตั้งต้น')+'</p>'}
+document.querySelector('#info').innerHTML='<strong>Rev.'+r.padStart(2,'0')+' · อ่านอย่างเดียว</strong><p style="display:flex;gap:8px;flex-wrap:wrap">'+['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน'].map((n,k)=>'<span class="d'+k+'">'+n+' '+plan.filter(x=>x===k).length+'/'+[52,13,0][k]+' วัน</span>').join('')+'</p>'}
 render();onhashchange=()=>location.reload()</script></html>
