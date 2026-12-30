@@ -1,7 +1,7 @@
 <!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>จัดวันหยุด 2570</title><style>body{margin:3%;background:#eff4f7;color:#18364a;font:16px Tahoma,sans-serif}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #ccdbe2;border-radius:10px;padding:10px;min-height:42px;touch-action:manipulation}input[type=checkbox]{vertical-align:middle;min-height:0}nav{position:sticky;top:0;background:#eff4f7;padding:8px 0;z-index:1}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(284px,1fr));gap:12px}section{padding:12px;background:white;border-radius:16px}article{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}article button{padding:0;border:none}.a0{background:#bcf0da}.a1{background:#ffde9c}.a2{background:#e3dbff}.on{outline:2px solid #165781}.event{color:#bf2b28;font-weight:bold}.gone{background:#ffdcdc;text-decoration:line-through}small{display:block;margin:8px 0}#bar{display:flex;flex-wrap:wrap;gap:6px}h2{margin-bottom:5px}@media print{nav,aside{display:none}*{print-color-adjust:exact}}</style>
 <h2>จัดวันหยุด 2570</h2><small id=status>เก็บแผนในเบราว์เซอร์นี้เท่านั้น</small>
-<aside>ดู <select id=v></select> เทียบ <select id=c></select> <button id=save>บันทึก Revision</button> <button id=share>คัดลอกลิงก์คนขับ</button> <button onclick="print()">พิมพ์</button><br>
-<label><input id=thai type=checkbox checked>วันสำคัญไทย</label> </aside>
+<aside>ดู <select id=v></select> เทียบ <select id=c></select> <button id=save>บันทึก Revision</button> <button id=share>คัดลอกลิงก์คนขับ</button> <button id=png style="background:#096451;color:white">ส่งออก 2 รูปสำหรับ LINE</button> <button onclick="print()">พิมพ์</button><br>
+<label><input id=thai type=checkbox checked>วันสำคัญไทย</label> <div id=preview hidden style="background:white;padding:12px;border-radius:12px"><b id=caption></b> <button id=sendPics>แชร์ 2 รูป</button> <button onclick="$('preview').hidden=true">ปิด</button><small>แตะรูปค้างเพื่อบันทึก หรือกดดาวน์โหลดใต้รูป</small><div id=pics style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div></div></aside>
 <div id=summary></div><nav><div id=bar></div><small id=hint></small></nav><main id=grid></main>
 <script>
 const $=x=>document.getElementById(x),dates=Array.from({length:365},(_,i)=>new Date(2027,0,i+1)),initial=dates.map(d=>d.getDay()?3:0),key='driverWeb27',names=['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน','ทำงาน','ย้ายวัน'],limits=[52,13,3],events={101:'ปีใหม่',109:'วันเด็ก',116:'วันครู',205:'วันไหว้',206:'ตรุษจีน',221:'มาฆบูชา',406:'จักรี',413:'สงกรานต์',414:'สงกรานต์',415:'สงกรานต์',501:'แรงงาน',504:'ฉัตรมงคล',520:'วิสาขบูชา',603:'เฉลิมฯ พระราชินี',718:'อาสาฬหบูชา',719:'เข้าพรรษา',728:'เฉลิมฯ ร.10',812:'วันแม่',1013:'นวมินทรมหาราช',1023:'ปิยมหาราช',1205:'วันพ่อ',1210:'รัฐธรรมนูญ',1231:'สิ้นปี'}
@@ -13,6 +13,7 @@ let c=data.h.length-1
 function persist(){try{localStorage.setItem(key,JSON.stringify(data))}catch{alert('พื้นที่จัดเก็บไม่พร้อม กรุณาพิมพ์สำเนา')}}
 const label=i=>dates[i].toLocaleDateString('th-TH',{day:'numeric',month:'short'}),rev=i=>'Rev.'+String(i).padStart(2,'0')
 function draw(){
+$('preview').hidden=true;
 let row=v<0?data:data.h[v],a=row.a,b=v===1||c===0?a:data.h[c].a,opts=data.h.map((x,i)=>'<option value="'+i+'">'+rev(i)+'</option>').join('')
 $('v').innerHTML='<option value="-1">ฉบับร่าง</option>'+opts;$('v').value=v;$('c').innerHTML=opts;$('c').value=c
 $('share').disabled=v<0;$('save').disabled=v>=0
@@ -46,7 +47,7 @@ if(a.some((k,j)=>k===2&&data.a[j]!==2&&dates[j]<new Date(2027,6,2))){draw();retu
 if(a.filter(x=>x===mode).length>limits[mode]){draw();return alert('เกินโควตา')}
 undo.push([data.a,data.moves]);data.a=a;data.moves=moves;persist();draw()}
 function back(){if(undo.length){[data.a,data.moves]=undo.pop();start=-1;persist();draw()}}
-$('save').onclick=()=>{let n=prompt('เหตุผลการปรับแผน');if(n===null)return;c=data.h.length-1;v=data.h.push({a:data.a,n:new Date().toLocaleDateString('th-TH')+' '+n,moves:data.moves})-1;data.moves=[];undo=[];start=-1;persist();draw()}
+$('save').onclick=()=>{let n=prompt('เหตุผลการปรับแผน');if(n===null)return;c=data.h.length-1;v=data.h.push({a:data.a,updated:new Date().toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok'}),n:new Date().toLocaleDateString('th-TH')+' '+n,moves:data.moves})-1;data.moves=[];undo=[];start=-1;persist();draw()}
 $('v').onchange=e=>{v=+e.target.value;c=v<0?data.h.length-1:Math.max(0,v-1);start=-1;draw()}
 $('c').onchange=e=>{c=+e.target.value;draw()}
 $('thai').onchange=draw
@@ -74,4 +75,44 @@ config.list=x;config.show=$('visibleDays').checked=true;remember()}
 $('study').onchange=$('visibleDays').onchange=()=>{config.show=$('visibleDays').checked;config.summer=$('study').checked;remember()}
 new MutationObserver(paint).observe($('grid'),{childList:true});paint()
 </script>
-</html>
+<script>
+let files=[],batch=0
+function makePic(r,h,stamp){
+let canvas=document.createElement('canvas');canvas.width=1440;canvas.height=1980
+let ctx=canvas.getContext('2d'),ink='#18364a',colors=['#bcebd9','#ffe1a2','#dfd4ff','#ffffff'],a=data.h[r].a,b=r>1?data.h[r-1].a:a
+function box(x,y,w,l,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,l)}
+function txt(t,x,y,size=32,color=ink,weight=500,align='center'){ctx.font=weight+' '+size+'px Tahoma, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(t,x,y)}
+box(0,0,1440,1980,'#edf3f7');box(0,0,1440,188,ink)
+txt('ปฏิทินวันหยุด 2570',50,63,56,'white',700,'left')
+txt(h?'กรกฎาคม – ธันวาคม':'มกราคม – มิถุนายน',50,137,39,'#abebd4',600,'left')
+txt(rev(r),1388,64,48,'white',700,'right');txt('Updated  '+stamp,1388,136,34,'white',500,'right')
+for(let k=0;k<3;k++){box(40+k*458,211,444,81,colors[k]);txt(names[k]+' '+a.filter(x=>x===k).length+'/'+limits[k],262+k*458,255,34,ink,700)}
+for(let j=0;j<6;j++){
+let m=h*6+j,x=40+(j%2)*690,y=318+Math.floor(j/2)*524,d=new Date(2027,m,1),first=dates.findIndex(z=>z.getMonth()===m),len=new Date(2027,m+1,0).getDate()
+box(x,y,670,504,'white');txt(d.toLocaleDateString('th-TH',{month:'long'}),x+26,y+46,42,ink,700,'left')
+txt('หยุด '+a.slice(first,first+len).filter(k=>k!==3).length+' วัน',x+643,y+46,30,'#426575',500,'right')
+;['จ','อ','พ','พฤ','ศ','ส','อา'].forEach((n,i)=>txt(n,x+65+i*90,y+109,29,'#5b7282',600))
+for(let i=0;i<len;i++){
+let slot=(d.getDay()+6)%7+i,X=x+65+slot%7*90,Y=y+167+Math.floor(slot/7)*59,k=a[first+i],diff=k!==b[first+i],gone=diff&&k===3
+if(diff&&!gone)box(X-44,Y-29,88,58,'#2465ab')
+box(X-40,Y-25,80,50,gone?'#ffdfdc':colors[k]);txt(i+1,X,Y+2,34,gone?'#a13430':ink,600)
+if(gone)box(X-25,Y,50,4,'#a13430')
+}}
+txt('ยอดด้านบนรวมทั้งปี  •  พักร้อนใช้ได้ตั้งแต่ 2 ก.ค. 2570',720,1910,30)
+txt(r>1?'เทียบ '+rev(r-1)+'   กรอบน้ำเงิน = วันหยุดที่เปลี่ยน   ขีดฆ่า = กลับมาทำงาน':'',720,1950,27)
+return canvas}
+$('png').onclick=async()=>{
+if(v<1){alert('เลือก Rev.01 ขึ้นไปในช่อง ดู ก่อนส่งออก หากเป็นฉบับร่างให้บันทึก Revision ก่อน');return}
+let r=v,row=data.h[r],stamp=row.updated||(row.n||'').match(/^[0-9๐-๙]{1,2}[/.-][0-9๐-๙]{1,2}[/.-][0-9๐-๙]{2,4}/)?.[0]
+if(!stamp){alert('ไม่พบวันที่บันทึก Revision');return}
+let id=++batch;files=[];$('pics').replaceChildren();$('preview').hidden=false;$('caption').textContent=rev(r)+' • '+stamp;$('sendPics').hidden=true
+try{for(let h=0;h<2;h++){
+let canvas=makePic(r,h,stamp),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+if(id!==batch||v!==r)return
+if(!blob)throw Error()
+let file=new File([blob],'Driver-2027-'+rev(r)+'-'+(h?'Jul-Dec':'Jan-Jun')+'.png',{type:'image/png'}),img=new Image(),link=document.createElement('a'),div=document.createElement('div')
+files.push(file);img.src=canvas.toDataURL('image/png');img.style.width='100%';link.href=img.src;link.download=file.name;link.textContent=h?'ดาวน์โหลด ก.ค.–ธ.ค.':'ดาวน์โหลด ม.ค.–มิ.ย.';div.append(img,link);$('pics').append(div)}
+$('sendPics').hidden=!(navigator.canShare&&navigator.canShare({files}))
+}catch(e){alert('สร้างภาพไม่สำเร็จ กรุณาลองอีกครั้งใน Safari')}}
+$('sendPics').onclick=async()=>{try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')alert('กรุณาบันทึกทั้งสองภาพแล้วส่งจาก LINE')}}
+</script></html>
