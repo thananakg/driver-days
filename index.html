@@ -12,5 +12,5 @@ if(c)changes.push(d+' '+month+' '+(k===3?'กลับมาทำงาน':pre
 grid+='<span class="d'+k+(c?k===3?' old':' new':'')+'">'+d+'</span>'}
 html+='<section><h3>'+month+' · หยุด '+n+' วัน</h3><article>'+['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>'<b>'+x+'</b>').join('')+grid+'</article></section>'}
 document.querySelector('main').innerHTML=html
-document.querySelector('#info').innerHTML='<strong>Rev.'+r.padStart(2,'0')+' · อ่านอย่างเดียว</strong><p style="display:flex;gap:8px;flex-wrap:wrap">'+['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน'].map((n,k)=>'<span class="d'+k+'">'+n+' '+plan.filter(x=>x===k).length+'/'+[52,13,0][k]+' วัน</span>').join('')+'</p>'}
+document.querySelector('#info').innerHTML='<strong>Rev.'+r.padStart(2,'0')+' · อ่านอย่างเดียว</strong><p style="display:flex;gap:8px;flex-wrap:wrap">'+['ประจำสัปดาห์','นักขัตฤกษ์','พักร้อน'].map((n,k)=>'<span class="d'+k+'">'+n+' '+plan.filter(x=>x===k).length+'/'+[52,13,3][k]+' วัน'+(k===2?' (ตั้งแต่ 2 ก.ค.)':'')+'</span>').join('')+'</p>'}
 render();onhashchange=()=>location.reload()</script></html>
