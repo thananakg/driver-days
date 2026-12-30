@@ -1,0 +1,16 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>วันหยุด 2570</title><style>body{margin:5%;font:16px Tahoma,sans-serif;background:#f3f6fa;color:#17354a}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}section{background:white;border-radius:16px;padding:14px}article{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}span,b{padding:7px 2px;border-radius:7px}.d0{background:#bcebd9}.d1{background:#ffe1a2}.d2{background:#dfd4ff}.new{outline:2px solid #1466aa}.old{color:#a52a21;text-decoration:line-through;background:#ffe2dd}p{line-height:2}h1{font-size:24px}</style><h1>ปฏิทินวันหยุด 2570</h1><div id=info>กรุณาเปิดลิงก์ฉบับที่ได้รับจากผู้จัดตาราง</div><main></main><script>
+function render(){
+let [r,a,b]=location.hash.slice(1).split('.')
+if(!/^[0-9]{1,6}$/.test(r)||![a,b].every(x=>/^[0-9a-f]{183}$/.test(x)))return
+let unpack=s=>[...s].flatMap(x=>[parseInt(x,16)>>2,parseInt(x,16)%4]).slice(0,365)
+let plan=unpack(a),prev=unpack(b),i=0,html='',changes=[]
+for(let m=0;m<12;m++){
+let date=new Date(2027,m,1),month=date.toLocaleString('th-TH',{month:'long'}),grid='<i></i>'.repeat((date.getDay()+6)%7),n=0
+for(let d=1;d<=new Date(2027,m+1,0).getDate();d++,i++){
+let k=plan[i],c=k!==prev[i];if(k!==3)n++
+if(c)changes.push(d+' '+month+' '+(k===3?'กลับมาทำงาน':prev[i]===3?'หยุดเพิ่ม':'เปลี่ยนประเภท'))
+grid+='<span class="d'+k+(c?k===3?' old':' new':'')+'">'+d+'</span>'}
+html+='<section><h3>'+month+' · หยุด '+n+' วัน</h3><article>'+['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>'<b>'+x+'</b>').join('')+grid+'</article></section>'}
+document.querySelector('main').innerHTML=html
+document.querySelector('#info').innerHTML='<strong>Rev.'+r.padStart(2,'0')+' · อ่านอย่างเดียว</strong><p><span class=d0>ประจำสัปดาห์</span> <span class=d1>นักขัตฤกษ์</span> <span class=d2>พักร้อน</span></p><p>'+(+r?'เทียบกับ Rev.'+String(r-1).padStart(2,'0')+' · '+(changes.join(' / ')||'ไม่มีวันที่เปลี่ยน'):'แผนตั้งต้น')+'</p>'}
+render();onhashchange=()=>location.reload()</script></html>
