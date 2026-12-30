@@ -52,4 +52,25 @@ $('thai').onchange=draw
 
 function pack(a){let s='';for(let i=0;i<365;i+=2)s+=(4*a[i]+(a[i+1]??3)).toString(16);return s}
 $('share').onclick=async()=>{let url=new URL('./',location.href).href+'#'+v+'.'+pack(data.h[v].a)+'.'+pack(data.h[Math.max(0,v-1)].a);try{await navigator.clipboard.writeText(url);alert('คัดลอกแล้ว '+rev(v))}catch{prompt('คัดลอกลิงก์',url)}}
-persist();draw()</script></html>
+persist();draw()</script>
+<style>article button.breakDay{box-shadow:inset 0 -5px #e04594}#family{background:#fff0f7;padding:12px;border-radius:14px;margin:8px 0;color:#872250}</style>
+<script>
+$('thai').parentElement.insertAdjacentHTML('afterend','<div id="family"><label><input type=checkbox id=visibleDays checked> วันหยุดลูก • ขีดชมพู</label>　<label><input type=checkbox id=study> เรียน Summer</label> <button id=setup>ตั้งวันหยุดลูก</button><small id=periods></small></div>')
+let familyKey='privateBreak27',config={list:'',summer:false,show:true}
+try{config=JSON.parse(localStorage.getItem(familyKey))||config}catch{}
+$('visibleDays').checked=config.show;$('study').checked=config.summer
+function paint(){
+let ranges=config.list.split(' ').filter(Boolean).map(x=>x.split('-').map(Number))
+let fmt=x=>x%100+'/'+Math.floor(x/100)
+$('periods').textContent=!ranges.length?'แตะตั้งวันหยุดลูก แล้ววางช่วงวันที่ครั้งแรก':config.show?ranges.map(([a,b,s])=>fmt(config.summer&&s?s:a)+'–'+fmt(b)+(b<a?' ปีถัดไป':'')).join(' · '):'ซ่อนอยู่'
+document.querySelectorAll('article button').forEach((el,i)=>{let d=dates[i],n=(d.getMonth()+1)*100+d.getDate();el.classList.toggle('breakDay',config.show&&ranges.some(([a,b,s])=>n>=(config.summer&&s?s:a)&&(b<a||n<=b)))})
+}
+function remember(){try{localStorage.setItem(familyKey,JSON.stringify(config))}catch{alert('บันทึกในเครื่องไม่ได้')}paint()}
+$('setup').onclick=()=>{let x=prompt('วางช่วงวันหยุด MMDD-MMDD คั่นด้วยเว้นวรรค เพิ่ม -MMDD สำหรับวันเริ่มเมื่อเรียน Summer เก็บในเครื่องเท่านั้น',config.list);if(x===null)return
+x=x.trim().replace(/\s+/g,' ')
+if(x&&!x.split(' ').every(p=>/^[0-9]{4}-[0-9]{4}(-[0-9]{4})?$/.test(p)&&p.split('-').every(t=>{let m=+t.slice(0,2),d=+t.slice(2);return m>=1&&m<=12&&d>0&&d<=new Date(2027,m,0).getDate()})))return alert('ตรวจรูปแบบ MMDD-MMDD')
+config.list=x;config.show=$('visibleDays').checked=true;remember()}
+$('study').onchange=$('visibleDays').onchange=()=>{config.show=$('visibleDays').checked;config.summer=$('study').checked;remember()}
+new MutationObserver(paint).observe($('grid'),{childList:true});paint()
+</script>
+</html>
